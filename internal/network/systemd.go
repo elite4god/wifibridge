@@ -52,6 +52,7 @@ Name={{.Interface}}
 [Network]
 DHCP=yes
 IPv4Forwarding=yes
+IPMasquerade=ipv4
 `
 
 const resolvedConfTemplate = `[Resolve]

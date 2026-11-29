@@ -107,8 +107,8 @@ func TestSystemdConfigs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to generate WAN eth: %v", err)
 	}
-	if !strings.Contains(wanNetEth, "Name=eth0") {
-		t.Errorf("expected Name=eth0, got:\n%s", wanNetEth)
+	if !strings.Contains(wanNetEth, "Name=eth0") || !strings.Contains(wanNetEth, "IPMasquerade=ipv4") {
+		t.Errorf("expected Name=eth0 and IPMasquerade=ipv4, got:\n%s", wanNetEth)
 	}
 
 	wanWifi := &config.WANConfig{Mode: "wireless"}
@@ -564,8 +564,8 @@ func TestGetIfIndex(t *testing.T) {
 
 func TestGenerateNftablesRules(t *testing.T) {
 	eth := GenerateNftablesRules("eth0")
-	if !strings.Contains(eth, `iif "eth0"`) {
-		t.Errorf("expected eth0 iif rule, got:\n%s", eth)
+	if !strings.Contains(eth, `iifname "eth0"`) {
+		t.Errorf("expected eth0 iifname rule, got:\n%s", eth)
 	}
 	if !strings.Contains(eth, "table inet wifibridge") {
 		t.Errorf("expected wifibridge table, got:\n%s", eth)
@@ -582,16 +582,13 @@ func TestGenerateNftablesRules(t *testing.T) {
 	if !strings.Contains(eth, "tcp option maxseg size set rt mtu") {
 		t.Errorf("expected TCP MSS clamping rule, got:\n%s", eth)
 	}
-	if !strings.Contains(eth, `oif "eth0" masquerade`) {
-		t.Errorf("expected eth0 masquerade rule in postrouting, got:\n%s", eth)
+	if strings.Contains(eth, "postrouting") {
+		t.Errorf("expected wifibridge.nft to not contain postrouting nat, got:\n%s", eth)
 	}
 
 	wlan := GenerateNftablesRules("wlan0")
-	if !strings.Contains(wlan, `iif "wlan0"`) {
-		t.Errorf("expected wlan0 iif rule, got:\n%s", wlan)
-	}
-	if !strings.Contains(wlan, `oif "wlan0" masquerade`) {
-		t.Errorf("expected wlan0 masquerade rule in postrouting, got:\n%s", wlan)
+	if !strings.Contains(wlan, `iifname "wlan0"`) {
+		t.Errorf("expected wlan0 iifname rule, got:\n%s", wlan)
 	}
 }
 
@@ -627,8 +624,8 @@ func TestNftablesFileWritten(t *testing.T) {
 		t.Fatalf("wifibridge.nft not written: %v", err)
 	}
 	content := string(data)
-	if !strings.Contains(content, `iif "wlan1"`) {
-		t.Errorf("expected iif \"wlan1\" in wifibridge.nft, got:\n%s", content)
+	if !strings.Contains(content, `iifname "wlan1"`) {
+		t.Errorf("expected iifname \"wlan1\" in wifibridge.nft, got:\n%s", content)
 	}
 	if !strings.Contains(content, "table inet wifibridge") {
 		t.Errorf("expected table inet wifibridge in wifibridge.nft, got:\n%s", content)

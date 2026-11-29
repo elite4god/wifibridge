@@ -264,6 +264,7 @@ func (a *Applier) reloadServices(cfg *config.Config) {
 	_ = a.sysMgr.RestartResolved()
 	if cfg.WAN.Mode == "wireless" {
 		_ = a.sysMgr.RestartIWD()
+		_ = a
 	}
 	if cfg.IPSec.Enabled {
 		_ = a.sysMgr.ReloadSwanctl()

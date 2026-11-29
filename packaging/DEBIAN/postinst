@@ -58,6 +58,7 @@ Name=wlan1
 [Network]
 DHCP=yes
 IPv4Forwarding=yes
+IPMasquerade=ipv4
 EOF
         fi
 
