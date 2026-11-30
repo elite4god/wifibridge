@@ -4,7 +4,7 @@ import "fmt"
 
 // GenerateNftablesRules produces an nftables ruleset that drops untrusted inbound
 // connections on the WAN interface while allowing established traffic, IPSec tunnels,
-// and decapsulated VPN traffic.
+// decapsulated VPN traffic, and provides NAT masquerade with IPSec bypass.
 func GenerateNftablesRules(wanIface string) string {
 	return fmt.Sprintf(`#!/usr/sbin/nft -f
 # WifiBridge managed nftables rules — do not edit manually.
@@ -25,6 +25,11 @@ table inet wifibridge {
     chain output {
         type filter hook output priority filter; policy accept;
     }
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        rt ipsec exists accept comment "bypass masquerade for ipsec traffic"
+        oifname %q masquerade comment "masquerade outbound WAN traffic"
+    }
 }
-`, wanIface)
+`, wanIface, wanIface)
 }

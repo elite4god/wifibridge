@@ -25,7 +25,7 @@
                 {{if eq .LiveConfig.WAN.Mode "wireless"}}
                     SSID: <strong>{{.LiveConfig.WAN.SSID}}</strong> &bull;
                 {{end}}
-                Mode: <strong>{{.LiveConfig.WAN.Mode}}</strong> &bull; NAT: <strong>IPMasquerade</strong>
+                Mode: <strong>{{.LiveConfig.WAN.Mode}}</strong> &bull; NAT: <strong>nftables</strong>
             </div>
             <div class="border-top pt-2 mt-auto small">
                 <div class="d-flex justify-content-between text-muted">

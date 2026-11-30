@@ -107,8 +107,11 @@ func TestSystemdConfigs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to generate WAN eth: %v", err)
 	}
-	if !strings.Contains(wanNetEth, "Name=eth0") || !strings.Contains(wanNetEth, "IPMasquerade=ipv4") {
-		t.Errorf("expected Name=eth0 and IPMasquerade=ipv4, got:\n%s", wanNetEth)
+	if !strings.Contains(wanNetEth, "Name=eth0") {
+		t.Errorf("expected Name=eth0, got:\n%s", wanNetEth)
+	}
+	if strings.Contains(wanNetEth, "IPMasquerade") {
+		t.Errorf("expected WAN network to not contain IPMasquerade, got:\n%s", wanNetEth)
 	}
 
 	wanWifi := &config.WANConfig{Mode: "wireless"}
@@ -582,13 +585,22 @@ func TestGenerateNftablesRules(t *testing.T) {
 	if !strings.Contains(eth, "tcp option maxseg size set rt mtu") {
 		t.Errorf("expected TCP MSS clamping rule, got:\n%s", eth)
 	}
-	if strings.Contains(eth, "postrouting") {
-		t.Errorf("expected wifibridge.nft to not contain postrouting nat, got:\n%s", eth)
+	if !strings.Contains(eth, "postrouting") {
+		t.Errorf("expected wifibridge.nft to contain postrouting nat, got:\n%s", eth)
+	}
+	if !strings.Contains(eth, "rt ipsec exists accept") {
+		t.Errorf("expected rt ipsec exists rule in postrouting, got:\n%s", eth)
+	}
+	if !strings.Contains(eth, `oifname "eth0" masquerade`) {
+		t.Errorf("expected eth0 masquerade rule in postrouting, got:\n%s", eth)
 	}
 
 	wlan := GenerateNftablesRules("wlan0")
 	if !strings.Contains(wlan, `iifname "wlan0"`) {
 		t.Errorf("expected wlan0 iifname rule, got:\n%s", wlan)
+	}
+	if !strings.Contains(wlan, `oifname "wlan0" masquerade`) {
+		t.Errorf("expected wlan0 masquerade rule in postrouting, got:\n%s", wlan)
 	}
 }
 

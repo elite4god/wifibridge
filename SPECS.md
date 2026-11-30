@@ -48,7 +48,7 @@ Declared in `packaging/DEBIAN/control` under `Depends:`:
 * `iwd`
 * `hostapd`
 * `strongswan-swanctl`
-* `nftables` *(required by `systemd-networkd` for `IPMasquerade=ipv4`)*
+* `nftables` *(firewall and NAT masquerade with IPSec bypass via `wifibridge.nft`)*
 
 ---
 
@@ -62,7 +62,7 @@ Declared in `packaging/DEBIAN/control` under `Depends:`:
 
 ### 4.2 Default Out-of-the-Box Configuration
 Upon package installation (`DEBIAN/postinst`) or initial service start without existing state:
-1. **Upstream WAN:** `eth0` configured with `DHCP=yes` and `IPMasquerade=ipv4`.
+1. **Upstream WAN:** `eth0` configured with `DHCP=yes` and `IPv4Forwarding=yes` (outbound NAT masquerading handled by `wifibridge.nft`).
 2. **Downstream LAN Bridge (`br0`):** Bridge device `br0` created via `05-br0.netdev`.
 3. **Downstream AP (`wlan1`):** Broadcasts an **Open** Wi-Fi network with SSID `WifiBridge` and bridges to `br0` via `bridge=br0`.
 4. **LAN DHCP & DNS:** `systemd-networkd` serves DHCP leases (`10.99.0.100` – `10.99.0.250`) on `br0`; `systemd-resolved` listens on `10.99.0.1:53`.
@@ -70,12 +70,12 @@ Upon package installation (`DEBIAN/postinst`) or initial service start without e
 
 ### 4.3 Upstream WAN Management (Uplink Switching)
 Users can select either **Ethernet (`eth0`)** or **Wireless (`wlan0`)** as the active uplink:
-* **Ethernet Mode:** `eth0` has `DHCP=yes` and `IPMasquerade=ipv4`. `wlan0` is disconnected/unconfigured. `eth0` is the active uplink and NOT a member of `br0`.
+* **Ethernet Mode:** `eth0` has `DHCP=yes` and `IPv4Forwarding=yes`. `wlan0` is disconnected/unconfigured. `eth0` is the active uplink and NOT a member of `br0`.
 * **Wireless Mode:**
   * Scan available SSIDs via `iwd` D-Bus API (`net.connman.iwd`).
   * Support **Open**, **WPA2/WPA3-Personal (PSK)**, and **WPA2/WPA3-Enterprise (802.1x PEAP/TTLS/TLS)** networks.
   * Generate provisioning profiles in `/var/lib/iwd/<SSID>.open`, `.psk`, or `.8021x`.
-  * `wlan0` `.network` file configured with `DHCP=yes` and `IPMasquerade=ipv4`.
+  * `wlan0` `.network` file configured with `DHCP=yes` and `IPv4Forwarding=yes`.
   * `eth0` is enslaved to `br0` via `15-eth-bridge.network` (`Bridge=br0`).
 * **Both Modes:**
   * `wlan1` is always enslaved to `br0`.
@@ -127,7 +127,7 @@ The Go backend acts as a declarative configuration compiler, reading `/var/lib/w
 | `/etc/systemd/network/10-lan-br0.network` | `systemd-networkd` | Static IP (`10.99.0.1/24`), `DHCPServer=yes`, `IPv4Forwarding=yes` on `br0`. |
 | `/etc/systemd/network/12-wlan-bridge.network` | `systemd-networkd` | Enslaves `wlan1` to `br0` |
 | `/etc/systemd/network/15-eth-bridge.network` | `systemd-networkd` | Enslaves `eth0` to `br0` when `eth0` is not the active WAN uplink. |
-| `/etc/systemd/network/20-wan.network` | `systemd-networkd` | Active WAN (`eth0` or `wlan0`), `DHCP=yes`, `IPMasquerade=ipv4`. |
+| `/etc/systemd/network/20-wan.network` | `systemd-networkd` | Active WAN (`eth0` or `wlan0`), `DHCP=yes`, `IPv4Forwarding=yes`. |
 | `/etc/systemd/network/30-wg0.netdev` | `systemd-networkd` | WireGuard interface & peer keys. |
 | `/etc/systemd/network/30-wg0.network` | `systemd-networkd` | WireGuard IP addressing & routing. |
 | `/etc/systemd/resolved.conf.d/wifibridge.conf` | `systemd-resolved` | Binds DNS stub listener to `10.99.0.1`. |

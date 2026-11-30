@@ -49,7 +49,7 @@ DNS=10.99.0.1
 EOF
         fi
 
-        # Default Upstream WAN: waln1 (DHCP client + IPv4 NAT Masquerade)
+        # Default Upstream WAN: wlan1 (DHCP client)
         if [ ! -f /etc/systemd/network/20-wan.network ]; then
             cat << 'EOF' > /etc/systemd/network/20-wan.network
 [Match]
@@ -58,7 +58,6 @@ Name=wlan1
 [Network]
 DHCP=yes
 IPv4Forwarding=yes
-IPMasquerade=ipv4
 EOF
         fi
 

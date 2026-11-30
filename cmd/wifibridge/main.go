@@ -18,7 +18,7 @@ import (
 )
 
 // Version is set at build time via -ldflags="-X main.Version=...".
-var Version = "1.0.9"
+var Version = "1.0.11"
 
 func main() {
 	var (
