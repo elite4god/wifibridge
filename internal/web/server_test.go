@@ -84,6 +84,7 @@ func TestFirstBootSetupAndAuthFlow(t *testing.T) {
 	sessionCookie := cookies[0]
 
 	// 3. Access Dashboard with session cookie
+	srv.SetVersion("1.2.3")
 	reqDash := httptest.NewRequest("GET", "/dashboard", nil)
 	reqDash.AddCookie(sessionCookie)
 	wDash := httptest.NewRecorder()
@@ -93,7 +94,7 @@ func TestFirstBootSetupAndAuthFlow(t *testing.T) {
 		t.Fatalf("expected dashboard OK 200, got %d", wDash.Code)
 	}
 	body := wDash.Body.String()
-	if !strings.Contains(body, "WifiBridge") || !strings.Contains(body, "Upstream WAN") {
+	if !strings.Contains(body, "WifiBridge v1.2.3") || !strings.Contains(body, "Upstream WAN") {
 		t.Errorf("dashboard response missing expected content:\n%s", body)
 	}
 	if !strings.Contains(body, "192.168.1.100") {

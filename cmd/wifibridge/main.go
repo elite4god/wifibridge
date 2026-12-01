@@ -104,6 +104,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("FATAL: Failed to initialize web server: %v", err)
 	}
+	srv.SetVersion(Version)
 
 	httpServer := &http.Server{
 		Addr:         *listenAddr,

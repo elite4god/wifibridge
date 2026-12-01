@@ -22,6 +22,7 @@ type Server struct {
 	sysMgr    network.SystemManager
 	sysRoot   string
 	mock      bool
+	version   string
 	templates map[string]*template.Template
 	mux       *http.ServeMux
 }
@@ -45,6 +46,11 @@ func NewServer(cfgMgr *config.Manager, authMgr *auth.Manager, applier *network.A
 
 	s.setupRoutes()
 	return s, nil
+}
+
+// SetVersion sets the application version displayed in the WebUI footer.
+func (s *Server) SetVersion(v string) {
+	s.version = v
 }
 
 func (s *Server) initTemplates() error {
@@ -198,6 +204,7 @@ func (s *Server) baseViewData(activeNav string) map[string]interface{} {
 
 	return map[string]interface{}{
 		"ActiveNav":         activeNav,
+		"Version":           s.version,
 		"LiveConfig":        liveCfg,
 		"StagedConfig":      s.cfgMgr.GetStaged(),
 		"HasStagedChanges":  s.cfgMgr.HasStagedChanges(),
